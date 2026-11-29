@@ -28,7 +28,7 @@ class ClaudeConnector extends ConnectorBaseClass
     /**
      * Send a question to Claude and get a response
      */
-    public function askQuestion(string $question, ?string $model = 'claude-3-opus-20240229'): string
+    public function askQuestion(string $question, ?string $model = ''): string
     {
         try {
 
