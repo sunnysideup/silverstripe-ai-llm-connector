@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunnysideup\AiLlmConnector\Extensions;
 
+use SilverStripe\Forms\FormField;
 use SilverStripe\Core\Convert;
 use SilverStripe\Core\Extension;
 use SilverStripe\Forms\DropdownField;
@@ -51,7 +52,7 @@ class SiteConfigExtensionForAiLlmConnector extends Extension
             }
 
             $field = $fields->dataFieldByName($name);
-            if (!$field) {
+            if (!$field instanceof FormField) {
                 continue;
             }
 
