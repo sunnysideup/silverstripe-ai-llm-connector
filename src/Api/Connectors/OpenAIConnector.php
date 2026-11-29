@@ -32,7 +32,7 @@ class OpenAIConnector extends ConnectorBaseClass
             ->withApiKey($this->getApiKey())
             ->withHttpClient($this->makeHttpClient($this->getTimeout()))
             ->make();
-        if (! $this->client || !($this->client instanceof OpenAIClient)) {
+        if (! $this->client instanceof \OpenAI\Client || !($this->client instanceof OpenAIClient)) {
             user_error('Could not create OpenAI client. Please check your API key.');
         }
     }
