@@ -137,13 +137,7 @@ abstract class ConnectorBaseClass
             'getApiKey',
             'getModel',
         ];
-        foreach ($methodsToReturn as $method) {
-            if (!$this->$method()) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($methodsToReturn, fn($method) => $this->$method());
     }
 
     /**
