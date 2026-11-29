@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunnysideup\AiLlmConnector\Api;
 
+use Throwable;
 use SilverStripe\SiteConfig\SiteConfig;
 use Exception;
 use SilverStripe\Core\Config\Configurable;
@@ -136,13 +137,7 @@ abstract class ConnectorBaseClass
             'getApiKey',
             'getModel',
         ];
-        foreach ($methodsToReturn as $method) {
-            if (!$this->$method()) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($methodsToReturn, fn($method) => $this->$method());
     }
 
     /**
@@ -162,7 +157,7 @@ abstract class ConnectorBaseClass
             } else {
                 $source = self::inst()->lookupSetting($field)[1];
             }
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return '';
         }
 
@@ -253,7 +248,7 @@ abstract class ConnectorBaseClass
                         $client = $class;
                         break;
                     }
-                } catch (\Throwable) {
+                } catch (Throwable) {
                     // SDK missing or similar: skip this connector
                 }
             }
@@ -346,7 +341,7 @@ abstract class ConnectorBaseClass
             try {
                 $obj = Injector::inst()->get($class);
                 $list[$obj->getShortName()] = $obj->getClientNameNice();
-            } catch (Exception $exception) {
+            } catch (Exception) {
                 // SDK missing or API key not set: still list the connector by its class name
                 $list[ClassInfo::shortName($class)] = ClassInfo::shortName($class);
             }
@@ -381,6 +376,7 @@ abstract class ConnectorBaseClass
     {
         $answer = trim($this->askQuestion($question, $model));
         $answer = (string) preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $answer);
+
         $data = json_decode(trim($answer), true);
         if (!is_array($data)) {
             throw new Exception('The LLM did not return valid JSON: ' . json_last_error_msg());
@@ -399,7 +395,7 @@ abstract class ConnectorBaseClass
     {
         try {
             return static::is_ready($client);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return false;
         }
     }
@@ -412,7 +408,7 @@ abstract class ConnectorBaseClass
     {
         try {
             return static::is_ready($client) ? '' : 'No API key or model has been set.';
-        } catch (\Throwable $throwable) {
+        } catch (Throwable $throwable) {
             return $throwable->getMessage();
         }
     }
